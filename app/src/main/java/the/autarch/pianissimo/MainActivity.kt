@@ -14,8 +14,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import the.autarch.pianissimo.tone.ToneGenerator
 
 class MainActivity: ComponentActivity() {
+
+    private val toneGenerator = ToneGenerator()
 
     private val soundPool = SoundPool.Builder()
         .setMaxStreams(10)
@@ -62,7 +65,8 @@ class MainActivity: ComponentActivity() {
         setContent {
             CompositionLocalProvider(
                 LocalSoundPool provides soundPool,
-                LocalSoundBank provides soundBank
+                LocalSoundBank provides soundBank,
+                LocalToneGenerator provides toneGenerator,
             ) {
                 AppContent()
             }
@@ -82,6 +86,10 @@ class MainActivity: ComponentActivity() {
     }
 }
 
+val LocalToneGenerator = compositionLocalOf {
+    ToneGenerator()
+}
+
 val LocalSoundPool = compositionLocalOf<SoundPool> {
     SoundPool.Builder().build()
 }
@@ -95,7 +103,8 @@ val LocalSoundBank = compositionLocalOf<Map<Note, Int>> {
 fun PreviewAppContent() {
     CompositionLocalProvider(
         LocalSoundPool provides SoundPool.Builder().build(),
-        LocalSoundBank provides emptyMap()
+        LocalSoundBank provides emptyMap(),
+        LocalToneGenerator provides ToneGenerator()
     ) {
         AppContent()
     }

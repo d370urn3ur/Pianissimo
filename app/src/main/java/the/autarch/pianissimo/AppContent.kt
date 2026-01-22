@@ -41,6 +41,16 @@ fun AppContent() {
     var keyWidth by remember { mutableStateOf(88.dp) }
     var displayMode by remember { mutableStateOf(DisplayMode.LETTER) }
 
+    val nextDisplayMode: (DisplayMode) -> DisplayMode = { current ->
+        when (current) {
+            DisplayMode.NONE -> DisplayMode.LETTER
+            DisplayMode.LETTER -> DisplayMode.LETTER_WITH_OCTAVE
+            DisplayMode.LETTER_WITH_OCTAVE -> DisplayMode.SOLMIZATION
+            DisplayMode.SOLMIZATION -> DisplayMode.SOLMIZATION_WITH_OCTAVE
+            DisplayMode.SOLMIZATION_WITH_OCTAVE -> DisplayMode.NONE
+        }
+    }
+
     LaunchedEffect(sliderState.value) {
         val percentOffset = sliderState.value / 100f
         val scrollSize = scrollState.maxValue
@@ -66,16 +76,8 @@ fun AppContent() {
 
                     Text("P")
 
-                    Button({ displayMode = DisplayMode.LETTER }) {
-                        Text("A")
-                    }
-
-                    Button({ displayMode = DisplayMode.SOLMIZATION }) {
-                        Text("Sol")
-                    }
-
-                    Button({ displayMode = DisplayMode.NONE }) {
-                        Text("X")
+                    Button({ displayMode = nextDisplayMode(displayMode) }) {
+                        Text(displayMode.title)
                     }
 
                     Slider(

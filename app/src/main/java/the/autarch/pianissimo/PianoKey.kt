@@ -88,7 +88,12 @@ fun PianoKey(note: Note, modifier: Modifier = Modifier, displayMode: DisplayMode
     ) {
         if (displayMode != DisplayMode.NONE) {
             Text(
-                if (displayMode == DisplayMode.LETTER) note.letter else note.sol,
+                when (displayMode) {
+                    DisplayMode.LETTER -> note.letter
+                    DisplayMode.LETTER_WITH_OCTAVE -> note.letter + "${note.octave}"
+                    DisplayMode.SOLMIZATION -> note.sol
+                    DisplayMode.SOLMIZATION_WITH_OCTAVE -> note.sol + "${note.octave}"
+                },
                 Modifier.padding(bottom = 16.dp),
                 color = textColor,
                 style = MaterialTheme.typography.titleLarge
@@ -98,5 +103,15 @@ fun PianoKey(note: Note, modifier: Modifier = Modifier, displayMode: DisplayMode
 }
 
 enum class DisplayMode {
-    NONE, LETTER, SOLMIZATION
+    NONE, LETTER, LETTER_WITH_OCTAVE, SOLMIZATION, SOLMIZATION_WITH_OCTAVE
+    ;
+
+    val title: String
+        get() = when (this) {
+            NONE -> "-"
+            LETTER -> "A"
+            LETTER_WITH_OCTAVE -> "A1"
+            SOLMIZATION -> "Sol"
+            SOLMIZATION_WITH_OCTAVE -> "Sol1"
+        }
 }

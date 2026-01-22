@@ -10,9 +10,6 @@ data class Note(
     @param:RawRes val soundRef: Int
 ) {
 
-    val label: String
-        get() = letter.uppercase() + "$octave"
-
     companion object {
 
         // NOTE: octave positions
