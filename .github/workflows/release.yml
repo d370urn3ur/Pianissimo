@@ -64,6 +64,6 @@ jobs:
         with:
           artifacts: "app/build/outputs/app-release-signed.aab, app/build/outputs/app-release-signed.apk"
           body: ${{ steps.changelog.outputs.changelog }}
-          tag: ${{ github.event.head_commit.message }}
+#          tag: ${{ github.event.head_commit.message }}
           name: Release ${{ github.event.head_commit.message }}
           token: ${{ secrets.GITHUB_TOKEN }}
