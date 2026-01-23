@@ -7,6 +7,11 @@ import kotlin.math.PI
 import kotlin.math.pow
 import kotlin.math.sin
 
+/**
+ * Initial class to play tones using the AudioTrack API.
+ *
+ * NOTE: Unused
+ */
 class ToneGenerator {
 
     private val sampleRate = 44100

@@ -10,15 +10,18 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import the.autarch.pianissimo.injection.LocalSoundBank
+import the.autarch.pianissimo.injection.LocalSoundPool
 import the.autarch.pianissimo.tone.ToneGenerator
 
 class MainActivity: ComponentActivity() {
 
-    private val toneGenerator = ToneGenerator()
+//    private val toneGenerator = ToneGenerator()
 
     private val soundPool = SoundPool.Builder()
         .setMaxStreams(10)
@@ -66,7 +69,7 @@ class MainActivity: ComponentActivity() {
             CompositionLocalProvider(
                 LocalSoundPool provides soundPool,
                 LocalSoundBank provides soundBank,
-                LocalToneGenerator provides toneGenerator,
+//                LocalToneGenerator provides toneGenerator,
             ) {
                 AppContent()
             }
@@ -83,29 +86,5 @@ class MainActivity: ComponentActivity() {
         for (note in Note.notes) {
             soundBank[note] = soundPool.load(this, note.soundRef, 1)
         }
-    }
-}
-
-val LocalToneGenerator = compositionLocalOf {
-    ToneGenerator()
-}
-
-val LocalSoundPool = compositionLocalOf<SoundPool> {
-    SoundPool.Builder().build()
-}
-
-val LocalSoundBank = compositionLocalOf<Map<Note, Int>> {
-    emptyMap()
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun PreviewAppContent() {
-    CompositionLocalProvider(
-        LocalSoundPool provides SoundPool.Builder().build(),
-        LocalSoundBank provides emptyMap(),
-        LocalToneGenerator provides ToneGenerator()
-    ) {
-        AppContent()
     }
 }

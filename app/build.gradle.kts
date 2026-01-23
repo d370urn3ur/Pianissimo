@@ -1,6 +1,20 @@
+import org.jetbrains.kotlin.konan.properties.hasProperty
+import java.io.FileInputStream
+import java.util.Properties
+import kotlin.apply
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+val keystoreProperties = try {
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    Properties().apply {
+        load(FileInputStream(keystorePropertiesFile))
+    }
+} catch (t: Throwable) {
+    Properties()
 }
 
 android {
@@ -20,11 +34,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
+
+        val keystorePath = if (keystoreProperties.hasProperty("storeFile")) {
+            keystoreProperties["storeFile"] as String
+        } else {
+            ""
+        }
+
         create("release") {
-            storeFile = file("keystore.jks")
-            storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-            keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            storeFile = file(System.getProperty("user.home") + File.separator + keystorePath)
+            storePassword = keystoreProperties["storePassword"] as? String ?: System.getenv("SIGNING_STORE_PASSWORD")
+            keyAlias = keystoreProperties["keyAlias"]  as? String ?: System.getenv("SIGNING_KEY_ALIAS")
+            keyPassword = keystoreProperties["keyPassword"] as? String ?: System.getenv("SIGNING_KEY_PASSWORD")
         }
     }
     buildTypes {

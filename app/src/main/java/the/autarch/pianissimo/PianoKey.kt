@@ -19,14 +19,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import the.autarch.pianissimo.injection.LocalSoundBank
+import the.autarch.pianissimo.injection.LocalSoundPool
 import java.util.concurrent.TimeUnit
 
 @Composable
 fun PianoKey(note: Note, modifier: Modifier = Modifier, displayMode: DisplayMode = DisplayMode.LETTER) {
 
-    val player = LocalSoundPool.current
+    val player = if (LocalInspectionMode.current) {
+        null
+    } else {
+        LocalSoundPool.current
+    }
     val sounds = LocalSoundBank.current
 
     var pressed by remember { mutableStateOf(false) }
@@ -60,7 +67,7 @@ fun PianoKey(note: Note, modifier: Modifier = Modifier, displayMode: DisplayMode
                     try {
                         pressed = true
                         val sound = sounds[note]!!
-                        player.play(sound, 1f, 1f, 0, 0, 1f)
+                        player?.play(sound, 1f, 1f, 0, 0, 1f)
                         awaitRelease()
                     } finally {
                         delay(TimeUnit.MILLISECONDS.toMillis(100))
