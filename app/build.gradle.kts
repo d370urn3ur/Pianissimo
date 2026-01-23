@@ -8,14 +8,14 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val keystoreProperties = try {
-    val keystorePropertiesFile = rootProject.file("keystore.properties")
-    Properties().apply {
-        load(FileInputStream(keystorePropertiesFile))
-    }
-} catch (t: Throwable) {
-    Properties()
-}
+//val keystoreProperties = try {
+//    val keystorePropertiesFile = rootProject.file("keystore.properties")
+//    Properties().apply {
+//        load(FileInputStream(keystorePropertiesFile))
+//    }
+//} catch (t: Throwable) {
+//    Properties()
+//}
 
 android {
 
@@ -29,25 +29,25 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = "0.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    signingConfigs {
-
-        val keystorePath = if (keystoreProperties.hasProperty("storeFile")) {
-            keystoreProperties["storeFile"] as String
-        } else {
-            ""
-        }
-
-        create("release") {
-            storeFile = file(System.getProperty("user.home") + File.separator + keystorePath)
-            storePassword = keystoreProperties["storePassword"] as? String ?: System.getenv("SIGNING_STORE_PASSWORD")
-            keyAlias = keystoreProperties["keyAlias"]  as? String ?: System.getenv("SIGNING_KEY_ALIAS")
-            keyPassword = keystoreProperties["keyPassword"] as? String ?: System.getenv("SIGNING_KEY_PASSWORD")
-        }
-    }
+//    signingConfigs {
+//
+//        val keystorePath = if (keystoreProperties.hasProperty("storeFile")) {
+//            keystoreProperties["storeFile"] as String
+//        } else {
+//            ""
+//        }
+//
+//        create("release") {
+//            storeFile = file(System.getProperty("user.home") + File.separator + keystorePath)
+//            storePassword = keystoreProperties["storePassword"] as? String ?: System.getenv("SIGNING_STORE_PASSWORD")
+//            keyAlias = keystoreProperties["keyAlias"]  as? String ?: System.getenv("SIGNING_KEY_ALIAS")
+//            keyPassword = keystoreProperties["keyPassword"] as? String ?: System.getenv("SIGNING_KEY_PASSWORD")
+//        }
+//    }
     buildTypes {
         release {
             isShrinkResources = true
@@ -56,7 +56,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+//            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
