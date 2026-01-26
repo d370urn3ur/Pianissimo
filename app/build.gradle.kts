@@ -8,14 +8,14 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-//val keystoreProperties = try {
-//    val keystorePropertiesFile = rootProject.file("keystore.properties")
-//    Properties().apply {
-//        load(FileInputStream(keystorePropertiesFile))
-//    }
-//} catch (t: Throwable) {
-//    Properties()
-//}
+val keystoreProperties = try {
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    Properties().apply {
+        load(FileInputStream(keystorePropertiesFile))
+    }
+} catch (_: Throwable) {
+    Properties()
+}
 
 android {
 
@@ -28,26 +28,31 @@ android {
         applicationId = "the.autarch.pianissimo"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.0.9"
+        versionCode = 2
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-//    signingConfigs {
-//
-//        val keystorePath = if (keystoreProperties.hasProperty("storeFile")) {
-//            keystoreProperties["storeFile"] as String
-//        } else {
-//            ""
-//        }
-//
-//        create("release") {
-//            storeFile = file(System.getProperty("user.home") + File.separator + keystorePath)
-//            storePassword = keystoreProperties["storePassword"] as? String ?: System.getenv("SIGNING_STORE_PASSWORD")
-//            keyAlias = keystoreProperties["keyAlias"]  as? String ?: System.getenv("SIGNING_KEY_ALIAS")
-//            keyPassword = keystoreProperties["keyPassword"] as? String ?: System.getenv("SIGNING_KEY_PASSWORD")
-//        }
-//    }
+    signingConfigs {
+
+        val keystoreFile = if (keystoreProperties.hasProperty("storeFile")) {
+            val keystorePath = keystoreProperties["storeFile"] as String
+            file(System.getProperty("user.home") + File.separator + keystorePath)
+        } else {
+            file(System.getProperty("user.home"))
+        }
+        create("playstore") {
+            storeFile = keystoreFile
+            storePassword = keystoreProperties["storePassword"] as? String
+            keyAlias = keystoreProperties["keyAlias"]  as? String
+            keyPassword = keystoreProperties["keyPassword"] as? String
+        }
+    }
+    flavorDimensions += "signing"
+    productFlavors {
+        create("github") {}
+        create("playstore") {}
+    }
     buildTypes {
         release {
             isShrinkResources = true
@@ -56,12 +61,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-//            signingConfig = signingConfigs.getByName("release")
+            productFlavors.getByName("playstore").signingConfig = signingConfigs.getByName("playstore")
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
     buildFeatures {
         compose = true
@@ -69,6 +74,7 @@ android {
 }
 
 dependencies {
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
