@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.konan.properties.hasProperty
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.FileInputStream
 import java.util.Properties
 import kotlin.apply
@@ -17,17 +17,22 @@ val keystoreProperties = try {
     Properties()
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_21)
+    }
+}
+
 android {
 
     namespace = "the.autarch.pianissimo"
 
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 37
+
     defaultConfig {
         applicationId = "the.autarch.pianissimo"
         minSdk = 29
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 2
         versionName = "1.0.0"
 
@@ -35,7 +40,7 @@ android {
     }
     signingConfigs {
 
-        val keystoreFile = if (keystoreProperties.hasProperty("storeFile")) {
+        val keystoreFile = if (keystoreProperties.containsKey("storeFile")) {
             val keystorePath = keystoreProperties["storeFile"] as String
             file(System.getProperty("user.home") + File.separator + keystorePath)
         } else {
